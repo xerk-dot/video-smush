@@ -103,13 +103,29 @@ enum CLI {
             for want in dropAlways where !Always.remove(want) {
                 print("not in the list: \(want)")
             }
-            let items = Always.load()
-            if items.isEmpty {
+            let listed = Always.fileItems()
+            let fromEnv = Always.envItems()
+            if listed.isEmpty && fromEnv.isEmpty {
                 print("Nothing is covered automatically. Add something with "
                       + "--always-add \"text\".")
-            } else {
+            }
+            if !listed.isEmpty {
                 print("Covered in every video (\(Always.path.path)):")
-                for want in items { print("  " + want) }
+                for want in listed { print("  " + want) }
+            }
+            // Env entries are hand-edited where they live; --always-remove would have
+            // nothing to write to, so say where they came from rather than pretend.
+            if !fromEnv.isEmpty {
+                let fresh = fromEnv.filter { want in
+                    !listed.contains { $0.caseInsensitiveCompare(want) == .orderedSame }
+                }
+                print("Also covered, from \(Always.envSource() ?? "the environment") "
+                      + "- edit it there:")
+                for want in fresh { print("  " + want) }
+                // Saying nothing here reads as a file that is not being picked up.
+                if fresh.count != fromEnv.count {
+                    print("  (\(fromEnv.count - fresh.count) more, already in the list above)")
+                }
             }
             if files.isEmpty { exit(0) }
         }

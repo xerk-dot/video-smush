@@ -257,11 +257,10 @@ enum Engine {
             ro.stickyLiterals = job.stickyAlways
             for want in always where !ro.literals.contains(want) { ro.literals.append(want) }
             job.redact = ro
-            // The count and the file, never the strings themselves - this log is shown
-            // on screen and pasted into messages.
+            // The count and the source, never the strings themselves - this log is
+            // shown on screen and pasted into messages.
             log("Always covering \(always.count) item(s) from "
-                + Always.path.path.replacingOccurrences(
-                    of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~"))
+                + Always.sources().joined(separator: " and "))
         }
 
         guard let ffmpeg = Tool.find("ffmpeg"), let ffprobe = Tool.find("ffprobe") else {

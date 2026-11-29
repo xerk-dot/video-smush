@@ -267,6 +267,38 @@ redaction flags at all still scans for these, which is the whole point. Compress
 joining and everything else behave as they always did. `--no-always` skips the list for
 one run.
 
+### The env file
+
+The same strings can come from an env file instead, which is the better home for them if
+you work in a clone of this repository: `.env` is in `.gitignore`, so the values sit
+beside the code that reads them and still cannot be committed by accident. Copy
+[`.env.example`](.env.example) to `.env` and fill it in:
+
+```sh
+VIDSMUSH_ALWAYS="Jane Doe|415-555-0142"
+```
+
+Entries are separated by `|`, because a name has spaces in it and a phone number has
+most of the other punctuation. Both sources are read and merged, so a string in one, the
+other, or both is covered exactly once.
+
+`.env` is looked for in the working directory and then in `~/.config/vidsmush/`, or
+wherever `VIDSMUSH_ENV` points. An app launched from Finder has no useful working
+directory, so the config directory is the one that serves the GUI:
+
+```sh
+cp .env.example ~/.config/vidsmush/.env && chmod 600 ~/.config/vidsmush/.env
+```
+
+Exporting `VIDSMUSH_ALWAYS` directly works too and takes precedence over any file. The
+file is read by the process rather than exported into its environment, because `ps -E`
+will show a process's environment to whoever owns it, and these are the strings whose
+whole point is not to be seen.
+
+`--always` lists both sources and says which is which. `--always-add` and
+`--always-remove` only ever write to `always.txt` — the env file is yours to edit where
+it lives.
+
 Matching is deliberately forgiving:
 
 - **Case is ignored** and **spacing is flexible**, so `Jane Doe` covers
