@@ -30,12 +30,23 @@ final class Model: ObservableObject {
     @Published var limitMB = "20"
     @Published var outName = "combined.mp4"
     @Published var parallel = 2.0
+    @Published var compressOn = true
+    @Published var redactOn = false
+    @Published var redactKinds: Set<RedactKind> = Set(RedactKind.allCases)
+    @Published var scanFPSText = "4"
+    @Published var redactSticky = false
+    @Published var verifyOn = true
+    @Published var manualBoxes: [ManualBox] = []
     @Published var outDir = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first!
     @Published var log = ""
     @Published var running = false
     @Published var progress = 0.0
     @Published var stage = ""
     @Published var lastOutput: URL?
+
+    /// Strings covered in every video, whatever the switches above say. Read once:
+    /// the list is edited from the CLI or by hand, not from here.
+    let alwaysCount = Always.load().count
 
     let ffmpeg = Tool.find("ffmpeg")
     let ffprobe = Tool.find("ffprobe")
@@ -103,7 +114,15 @@ final class Model: ObservableObject {
                       concat: mode == .concat,
                       outDir: outDir,
                       outName: outName,
-                      parallel: Int(parallel.rounded()))
+                      parallel: Int(parallel.rounded()),
+                      redact: redactOn && !redactKinds.isEmpty
+                              ? RedactOptions(kinds: redactKinds,
+                                              sampleFPS: max(0.2, Double(scanFPSText) ?? 2),
+                                              sticky: redactSticky)
+                              : nil,
+                      compress: compressOn,
+                      verify: verifyOn,
+                      manual: manualBoxes)
         running = true; progress = 0; log = ""; lastOutput = nil; stage = "Starting..."
         Task.detached {
             let result = Engine.run(job,

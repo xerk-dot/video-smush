@@ -12,6 +12,7 @@ echo "==> Compiling"
 mkdir -p "$OUT"
 swiftc -O -parse-as-library \
   -framework SwiftUI -framework AppKit -framework UniformTypeIdentifiers \
+  -framework Vision -framework AVFoundation -framework CoreMedia \
   Sources/*.swift -o "$OUT/$BIN"
 
 echo "==> Assembling bundle"
